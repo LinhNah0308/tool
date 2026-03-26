@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Auto Tool Pro</title>
+    <style>
+        body {
+            background: #0b0f1a;
+            font-family: Arial;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #fff;
+        }
+
+        .panel {
+            background: #121826;
+            padding: 25px;
+            border-radius: 16px;
+            width: 340px;
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.6),
+                0 0 20px rgba(0, 140, 255, 0.25);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #4da6ff;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border: none;
+            background: #0d1320;
+            color: #fff;
+            outline: none;
+        }
+
+        input:focus {
+            box-shadow: 0 0 8px #4da6ff;
+        }
+
+        .checkbox-group {
+            margin-bottom: 12px;
+        }
+
+        .checkbox-group label {
+            display: block;
+            margin: 6px 0;
+            cursor: pointer;
+        }
+
+        .checkbox-group input {
+            margin-right: 6px;
+        }
+
+        button {
+            width: 48%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .start {
+            background: #4da6ff;
+            color: #fff;
+            box-shadow: 0 0 10px rgba(77,166,255,0.5);
+        }
+
+        .start:hover {
+            background: #3399ff;
+            transform: scale(1.05);
+        }
+
+        .stop {
+            background: #ff4d4d;
+            color: #fff;
+        }
+
+        .stop:hover {
+            background: #ff3333;
+            transform: scale(1.05);
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        #status {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+
+<div class="panel">
+    <h2>Auto Tool</h2>
+
+    <input type="text" id="link" placeholder="Nhập link TikTok...">
+
+    <div class="checkbox-group">
+        <label><input type="checkbox" value="view"> View</label>
+        <label><input type="checkbox" value="follow"> Follow</label>
+        <label><input type="checkbox" value="heart"> Heart</label>
+        <label><input type="checkbox" value="favorite"> Favorite</label>
+    </div>
+
+    <input type="number" id="delay" value="5000" placeholder="Delay (ms)">
+
+    <div class="row">
+        <button class="start" onclick="start()">START</button>
+        <button class="stop" onclick="stop()">STOP</button>
+    </div>
+
+    <div id="status">Status: Idle</div>
+</div>
+
+<script>
+let running = false;
+
+function getSelectedTypes() {
+    let checked = document.querySelectorAll("input[type=checkbox]:checked");
+    return Array.from(checked).map(cb => cb.value);
+}
+
+function start() {
+    running = true;
+    document.getElementById("status").innerText = "Status: Running...";
+    autoSubmit();
+}
+
+function stop() {
+    running = false;
+    document.getElementById("status").innerText = "Status: Stopped";
+}
+
+function autoSubmit() {
+    if (!running) return;
+
+    let link = document.getElementById("link").value;
+    let types = getSelectedTypes();
+
+    if (!link || types.length === 0) {
+        document.getElementById("status").innerText = "Nhập link + chọn loại!";
+        return;
+    }
+
+    console.log("Gửi:", link, types);
+
+    types.forEach(type => {
+        fetch("https://your-api-or-web.com", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ link: link, type: type })
+        });
+    });
+
+    let timer = document.querySelector(".timer");
+
+    if (timer) {
+        let text = timer.innerText;
+        let sec = parseInt(text.match(/\d+/));
+
+        if (!isNaN(sec)) {
+            document.getElementById("status").innerText = "Đợi " + sec + " giây";
+            setTimeout(autoSubmit, sec * 1000);
+            return;
+        }
+    }
+
+    let delay = document.getElementById("delay").value;
+    setTimeout(autoSubmit, delay);
+}
+</script>
+
+</body>
+</html>
