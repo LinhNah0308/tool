@@ -19,20 +19,26 @@
             border-radius: 16px;
             width: 340px;
             box-shadow: 
-                0 10px 30px rgba(0, 0, 0, 0.6),
-                0 0 20px rgba(0, 140, 255, 0.25);
+                0 10px 30px rgba(0,0,0,0.6),
+                0 0 20px rgba(77,166,255,0.25);
+            text-align: center;
         }
 
         h2 {
-            text-align: center;
-            margin-bottom: 20px;
             color: #4da6ff;
+            margin-bottom: 15px;
         }
 
-        input {
+        .divider {
+            margin: 15px 0;
+            color: #4da6ff;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        input[type="text"] {
             width: 100%;
             padding: 10px;
-            margin-bottom: 12px;
             border-radius: 8px;
             border: none;
             background: #0d1320;
@@ -44,18 +50,60 @@
             box-shadow: 0 0 8px #4da6ff;
         }
 
-        .checkbox-group {
-            margin-bottom: 12px;
+        /* 🔥 Toggle PRO */
+        .toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+            padding: 8px;
+            background: #0d1320;
+            border-radius: 10px;
         }
 
-        .checkbox-group label {
-            display: block;
-            margin: 6px 0;
+        .toggle span {
+            font-size: 14px;
+        }
+
+        .switch {
+            position: relative;
+            width: 40px;
+            height: 20px;
+        }
+
+        .switch input {
+            display: none;
+        }
+
+        .slider {
+            position: absolute;
             cursor: pointer;
+            background: #333;
+            border-radius: 20px;
+            width: 100%;
+            height: 100%;
+            transition: 0.3s;
         }
 
-        .checkbox-group input {
-            margin-right: 6px;
+        .slider:before {
+            content: "";
+            position: absolute;
+            height: 16px;
+            width: 16px;
+            left: 2px;
+            top: 2px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        input:checked + .slider {
+            background: #4da6ff;
+            box-shadow: 0 0 10px #4da6ff;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
         }
 
         button {
@@ -65,28 +113,16 @@
             border-radius: 8px;
             cursor: pointer;
             font-weight: bold;
-            transition: 0.2s;
+            margin-top: 15px;
         }
 
         .start {
             background: #4da6ff;
-            color: #fff;
             box-shadow: 0 0 10px rgba(77,166,255,0.5);
-        }
-
-        .start:hover {
-            background: #3399ff;
-            transform: scale(1.05);
         }
 
         .stop {
             background: #ff4d4d;
-            color: #fff;
-        }
-
-        .stop:hover {
-            background: #ff3333;
-            transform: scale(1.05);
         }
 
         .row {
@@ -96,7 +132,6 @@
 
         #status {
             margin-top: 15px;
-            text-align: center;
             font-size: 14px;
             color: #aaa;
         }
@@ -107,16 +142,45 @@
 <div class="panel">
     <h2>Auto Tool</h2>
 
+    <b>Link here:</b>
     <input type="text" id="link" placeholder="Nhập link TikTok...">
 
-    <div class="checkbox-group">
-        <label><input type="checkbox" value="view"> View</label>
-        <label><input type="checkbox" value="follow"> Follow</label>
-        <label><input type="checkbox" value="heart"> Heart</label>
-        <label><input type="checkbox" value="favorite"> Favorite</label>
+    <div class="divider">==========</div>
+
+    <b>Select Check v</b>
+
+    <!-- 🔥 Toggle PRO -->
+    <div class="toggle">
+        <span>Favourite (video)</span>
+        <label class="switch">
+            <input type="checkbox" value="favorite">
+            <span class="slider"></span>
+        </label>
     </div>
 
-    <input type="number" id="delay" value="5000" placeholder="Delay (ms)">
+    <div class="toggle">
+        <span>View (video)</span>
+        <label class="switch">
+            <input type="checkbox" value="view">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <div class="toggle">
+        <span>Follow (account tiktok)</span>
+        <label class="switch">
+            <input type="checkbox" value="follow">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <div class="toggle">
+        <span>Heart (video)</span>
+        <label class="switch">
+            <input type="checkbox" value="heart">
+            <span class="slider"></span>
+        </label>
+    </div>
 
     <div class="row">
         <button class="start" onclick="start()">START</button>
@@ -146,6 +210,25 @@ function stop() {
 }
 
 function autoSubmit() {
+    if (!running) return;
+
+    let link = document.getElementById("link").value;
+    let types = getSelectedTypes();
+
+    if (!link || types.length === 0) {
+        document.getElementById("status").innerText = "Nhập link + chọn loại!";
+        return;
+    }
+
+    console.log("Gửi:", link, types);
+
+    let delay = 5000;
+    setTimeout(autoSubmit, delay);
+}
+</script>
+
+</body>
+</html>function autoSubmit() {
     if (!running) return;
 
     let link = document.getElementById("link").value;
